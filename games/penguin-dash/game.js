@@ -908,11 +908,26 @@ function toScreen(e) { const r = cv.getBoundingClientRect(); mouse.sx = (e.clien
 addEventListener('mousemove', toScreen);
 cv.addEventListener('mousedown', e => { toScreen(e); SFX.init(); if (e.button === 0) { clickQueued = true; mouse.down = true; } });
 addEventListener('mouseup', () => { mouse.down = false; });
+
+// Touch uses the same world-space steering target as the mouse, but tracks
+// the finger continuously while dragging. Prevent the browser from turning
+// a drag across the game canvas into page scrolling or zooming.
+cv.style.touchAction = 'none';
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch' || !e.isPrimary) return;
   e.preventDefault();
-  toScreen(e); SFX.init(); clickQueued = true;
-});
+  toScreen(e);
+  SFX.init();
+  clickQueued = true;
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+}, { passive: false });
+cv.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'touch' || !e.isPrimary) return;
+  if (e.buttons) {
+    e.preventDefault();
+    toScreen(e);
+  }
+}, { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 const keys = {};
 addEventListener('keydown', e => {
