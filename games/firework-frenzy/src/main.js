@@ -98,7 +98,17 @@ cv.addEventListener('pointercancel', up);
 cv.addEventListener('lostpointercapture', up);
 const hit = (b, x, y) => b && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
 const TB = () => ({ l: { x: 6, y: H - 34, w: 30, h: 28 }, r: { x: 40, y: H - 34, w: 30, h: 28 }, f: { x: W - 50, y: H - 40, w: 44, h: 34 } });
-function zone(x, y) { const t = TB(); if (x < W / 2) return x < (t.l.x + t.l.w + t.r.x) / 2 ? 'left' : 'right'; return 'fire'; }
+function zone(x, y) {
+  // Only the visible bottom control strip is interactive on touch. Previously
+  // every tap anywhere on either half of the canvas became steering/thrust,
+  // which made ordinary screen taps trigger random gameplay actions.
+  if (y < H - 44) return null;
+  const t = TB();
+  if (hit(t.l, x, y)) return 'left';
+  if (hit(t.r, x, y)) return 'right';
+  if (hit(t.f, x, y)) return 'fire';
+  return null;
+}
 const pauseBtn = () => ({ x: W - 13, y: 3, w: 10, h: 10 });
 function hitPause(e, x, y) {
   if (e.pointerType === 'mouse') return hit(pauseBtn(), x, y);
@@ -107,7 +117,7 @@ function hitPause(e, x, y) {
 }
 function readInput() {
   let left = keys.ArrowLeft || keys.KeyA, right = keys.ArrowRight || keys.KeyD, thrust = keys.Space || keys.ArrowUp || keys.KeyW;
-  for (const p of ptrs.values()) if (p.touch) { const z = zone(p.x, p.y); if (z === 'left') left = true; else if (z === 'right') right = true; else thrust = true; }
+  for (const p of ptrs.values()) if (p.touch) { const z = zone(p.x, p.y); if (z === 'left') left = true; else if (z === 'right') right = true; else if (z === 'fire') thrust = true; }
   const kick = kickQ; kickQ = false;
   return { left: !!left, right: !!right, thrust: !!thrust, kick };
 }
