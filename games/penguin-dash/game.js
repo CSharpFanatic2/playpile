@@ -909,25 +909,31 @@ addEventListener('mousemove', toScreen);
 cv.addEventListener('mousedown', e => { toScreen(e); SFX.init(); if (e.button === 0) { clickQueued = true; mouse.down = true; } });
 addEventListener('mouseup', () => { mouse.down = false; });
 
-// Touch uses the same world-space steering target as the mouse, but tracks
-// the finger continuously while dragging. Prevent the browser from turning
-// a drag across the game canvas into page scrolling or zooming.
+// Touch uses the same world-space steering target as the mouse. Track the
+// active pointer explicitly instead of relying on PointerEvent.buttons, which
+// can be reported inconsistently by mobile browsers during touch drags.
 cv.style.touchAction = 'none';
+let activeTouchPointer = null;
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch' || !e.isPrimary) return;
   e.preventDefault();
+  activeTouchPointer = e.pointerId;
   toScreen(e);
   SFX.init();
   clickQueued = true;
   try { cv.setPointerCapture(e.pointerId); } catch {}
 }, { passive: false });
 cv.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'touch' || !e.isPrimary) return;
-  if (e.buttons) {
-    e.preventDefault();
-    toScreen(e);
-  }
+  if (e.pointerType !== 'touch' || e.pointerId !== activeTouchPointer) return;
+  e.preventDefault();
+  toScreen(e);
 }, { passive: false });
+function endTouchPointer(e) {
+  if (e.pointerId === activeTouchPointer) activeTouchPointer = null;
+}
+cv.addEventListener('pointerup', endTouchPointer);
+cv.addEventListener('pointercancel', endTouchPointer);
+cv.addEventListener('lostpointercapture', endTouchPointer);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 const keys = {};
 addEventListener('keydown', e => {
