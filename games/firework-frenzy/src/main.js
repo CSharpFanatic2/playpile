@@ -112,8 +112,11 @@ function zone(x, y) {
 const pauseBtn = () => ({ x: W - 13, y: 3, w: 10, h: 10 });
 function hitPause(e, x, y) {
   if (e.pointerType === 'mouse') return hit(pauseBtn(), x, y);
+  // The old 44 CSS-pixel corner hit zone was much larger than the visible
+  // pause glyph, so ordinary taps near the top-right edge could pause play.
+  // Keep a small finger-sized margin around the actual icon instead.
   const rect = cv.getBoundingClientRect();
-  return x >= W - 44 * W / rect.width && y <= 44 * H / rect.height;
+  return x >= W - 22 * W / rect.width && y <= 22 * H / rect.height;
 }
 function readInput() {
   let left = keys.ArrowLeft || keys.KeyA, right = keys.ArrowRight || keys.KeyD, thrust = keys.Space || keys.ArrowUp || keys.KeyW;
