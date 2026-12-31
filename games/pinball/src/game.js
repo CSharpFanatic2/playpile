@@ -47,7 +47,7 @@ export class Game {
     this.phase = 'play'; this.bonusT = 0; this.bonusTotal = 0;
     this.plunger = 0; this.input = { l: false, r: false, plunge: false };
     this.autoQueue = 0; this.autoT = 0; this.acc = 0;
-    this.fx = { bump: [0, 0, 0], bumpCD: [0, 0, 0], sling: [0, 0], drop: [0, 0, 0], stand: [0, 0, 0], lane: [0, 0, 0], saucer: 0, kick: 0, ramp: 0, orbit: 0, flash: 0, flashCol: '#fff', shake: 0, nudgeX: 0, nudgeY: 0, thud: 0 };
+    this.fx = { bump: Array(T.BUMPERS.length).fill(0), bumpCD: Array(T.BUMPERS.length).fill(0), sling: [0, 0], drop: [0, 0, 0], stand: [0, 0, 0], lane: [0, 0, 0], saucer: 0, kick: 0, ramp: 0, orbit: 0, flash: 0, flashCol: '#fff', shake: 0, nudgeX: 0, nudgeY: 0, thud: 0 };
     this.parts = []; this.pops = []; this.msgs = []; this.hitstop = 0; this.t = 0;
     this.stats = { bumpers: 0, ramps: 0, orbits: 0, saucers: 0, drains: 0, launches: 0, spins: 0, jackpots: 0, saves: 0, flips: 0, lanes: 0, drops: 0, stands: 0, slings: 0, skill: 0, multiballs: 0, unstuck: 0, lost: 0, kickbacks: 0 };
     this.serve(true);
