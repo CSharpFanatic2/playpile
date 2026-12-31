@@ -11,11 +11,28 @@ export const FLIPPERS = [
   { px: 374, py: 985, sgn: -1, len: 84, r1: 12, r2: 7, aRest: 0.52, aUp: -0.47 },
 ];
 
-export const BUMPERS = [
-  { x: 215, y: 282, r: 26 },
-  { x: 335, y: 282, r: 26 },
-  { x: 275, y: 368, r: 26 },
-];
+const BUILDER_DEFAULTS = { bumpers: 'classic', led: 'cyan', theme: 'space', sign: 'STARLANE', decoration: 'stars' };
+function readBuilder() {
+  try {
+    const data = JSON.parse(globalThis.localStorage?.getItem('pd.pinball') || '{}');
+    const b = data.builder && typeof data.builder === 'object' ? data.builder : {};
+    const pick = (key, values) => values.includes(b[key]) ? b[key] : BUILDER_DEFAULTS[key];
+    return {
+      bumpers: pick('bumpers', ['classic', 'wide', 'cluster']),
+      led: pick('led', ['cyan', 'pink', 'gold', 'green']),
+      theme: pick('theme', ['space', 'sunset', 'ice']),
+      sign: pick('sign', ['STARLANE', 'NEBULA', 'NOVA']),
+      decoration: pick('decoration', ['stars', 'racing', 'orbit']),
+    };
+  } catch (e) { return { ...BUILDER_DEFAULTS }; }
+}
+export const TABLE_CONFIG = readBuilder();
+const BUMPER_LAYOUTS = {
+  classic: [{ x: 215, y: 282, r: 26 }, { x: 335, y: 282, r: 26 }, { x: 275, y: 368, r: 26 }],
+  wide: [{ x: 175, y: 270, r: 25 }, { x: 425, y: 270, r: 25 }, { x: 215, y: 385, r: 24 }, { x: 385, y: 385, r: 24 }],
+  cluster: [{ x: 210, y: 245, r: 23 }, { x: 300, y: 250, r: 27 }, { x: 390, y: 245, r: 23 }, { x: 245, y: 365, r: 24 }, { x: 355, y: 365, r: 24 }],
+};
+export const BUMPERS = BUMPER_LAYOUTS[TABLE_CONFIG.bumpers];
 
 export const SLINGS = [
   { a: [108, 790], b: [108, 880], c: [168, 915] },
