@@ -1,9 +1,11 @@
 import { test, after } from 'node:test';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { setImmediate as turn } from 'node:timers/promises';
 import { Room } from '../site/online.js';
-import { ONLINE, LOCAL2P } from '../site/multiplayer.js';
+import { ONLINE, LOCAL2P, friendsList } from '../site/multiplayer.js';
+import { GAMES } from '../site/catalogue.js';
 import { pplink } from '../games/_shared/pplink.js';
 import { Net as Hoops, packInput as hoopsInput, packState as hoopsState, applyState as applyHoopsState } from '../games/hoops/net.js';
 import { Net as Inkvale } from '../games/inkvale/src/net.js';
@@ -314,4 +316,13 @@ test('the multiplayer catalogue includes the audited room and same-device modes'
   }
   // Dungeon Quest is a single-player RPG, not a local co-op game.
   assert.ok(!LOCAL2P.includes('dungeon-quest'));
+});
+
+test('published Play with Friends cards match the canonical multiplayer catalogue', async () => {
+  const html = await readFile(new URL('../free-multiplayer-games/index.html', import.meta.url), 'utf8');
+  const published = [...html.matchAll(/data-slug="([^"]+)"/g)].map(match => match[1]);
+  const expected = friendsList(GAMES).map(game => game.slug);
+  assert.deepEqual(published, expected);
+  assert.match(html, new RegExp('\\\\b' + expected.length + ' games\\\\b'));
+  assert.ok(!html.includes('dungeon-quest'));
 });
