@@ -79,3 +79,19 @@ button.big { font-size: clamp(20px, 7.5vw, 30px); letter-spacing: clamp(2px, 1vw
 }
 @media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) { .rot { display: block; } }
 @media (pointer: coarse) { .hb, button.mid { min-width: 44px; min-height: 44px; } }
+
+/* Custom machine builder */
+.build-open { width: 100%; margin: 0 0 14px; padding: 12px 10px; font-weight: 900; letter-spacing: 2px; }
+.builder-screen { overflow-y: auto; align-items: flex-start; }
+.builder-card { width: min(480px, 100%); max-height: calc(100% - 12px); overflow-y: auto; text-align: left; }
+.builder-card h2 { text-align: center; }
+.builder-intro { margin: 8px 0 16px; color: rgba(255,255,255,0.7); font: 13px/1.5 system-ui, sans-serif; text-align: center; }
+.builder-card label { display: block; margin: 10px 0; color: #7dfcff; font-size: 11px; font-weight: 900; letter-spacing: 1.4px; }
+.builder-card select { display: block; width: 100%; min-height: 42px; margin-top: 6px; padding: 8px 12px; border: 1px solid rgba(63,240,255,0.45); border-radius: 10px; background: #120a30; color: #fff; font: 700 13px 'Orbitron', system-ui, sans-serif; }
+.builder-card .big { margin: 18px 0 10px; padding: 13px 0; font-size: 19px; }
+.builder-card .mid { min-height: 42px; }
+@media (max-height: 620px) {
+  .builder-card { padding: 12px 16px; }
+  .builder-card label { margin: 6px 0; }
+  .builder-card select { min-height: 36px; }
+}
