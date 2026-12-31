@@ -122,3 +122,6 @@ body.inreplay #touch .stick, body.inreplay #touch button { opacity: 0; transitio
 #diffs button.on[data-diff="champion"] { background: linear-gradient(180deg, #ffb347, #d66a12); box-shadow: 0 3px 0 #80400a; }
 #diffs button.on[data-diff="legend"] { background: linear-gradient(180deg, #ff4fd8, #8b2cff); box-shadow: 0 3px 0 #45117d; }
 #diffs button { padding-left: 10px; padding-right: 10px; font-size: clamp(10px, 2.5vw, 14px); }
+
+.arena-label { margin-top: 2px; font-size: 10px; opacity: 0.65; letter-spacing: 2px; }
+#arenas button.on { background: linear-gradient(180deg, #14c8bd, #087a86); opacity: 1; box-shadow: 0 3px 0 #06434b; }
