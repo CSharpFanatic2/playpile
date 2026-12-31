@@ -1,5 +1,5 @@
 // Game states, match flow, replays, menus, saving and progression.
-import { W, H, GH, GD, BALL_R } from './arena.js';
+import { W, H, GH, GD, BALL_R, ARENA_ID } from './arena.js';
 import { makeWorld, kickoff, step, STEP, predictGoal, RIDE } from './physics.js';
 import { makeBot, botInput } from './bot.js';
 import { initInput, readInput, initTouch, touch, anyPressed, clearPressed } from './input.js';
@@ -452,6 +452,7 @@ function refreshTitle() {
   document.querySelector('#modes [data-mode="2p"]').textContent = touch.used ? '2P · KEYBOARD / PADS' : '2 PLAYERS';
   document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === save.mode));
   document.querySelectorAll('#diffs button').forEach((b) => b.classList.toggle('on', b.dataset.diff === save.diff));
+  document.querySelectorAll('#arenas button').forEach((b) => b.classList.toggle('on', b.dataset.arena === ARENA_ID));
   $('diffs').classList.toggle('dim', save.mode === '2p');
   const lv = levelFromXp(save.xp);
   $('lvlNum').textContent = 'LV ' + lv;
@@ -470,6 +471,10 @@ function goTitle() {
   setMusicMode('menu');
 }
 const click = (id, fn) => $(id).addEventListener('click', (e) => { initAudio(); sfxs.click(); fn(e); });
+document.querySelectorAll('#arenas button').forEach((b) => b.addEventListener('click', () => {
+  const arena = b.dataset.arena;
+  if (arena && arena !== ARENA_ID) { save.arena = arena; persist(); location.reload(); }
+}));
 click('play', () => startMatch());
 click('rematch', () => startMatch({ mode: G.match.mode, diff: G.match.diff }));
 click('resMenu', goTitle);
