@@ -16,13 +16,13 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI;
 export const HOME = { name: 'DASHERS', c: '#2f7bf0', c2: '#173e85', a: '#ffffff' };
 export const LADDER = [
   { name: 'REC ROOM ROOKIES', short: 'ROOKIES', c: '#f2994a', c2: '#a8521a', a: '#fff4e0', skill: 0.1 },
-  { name: 'HALLWAY HOUNDS', short: 'HOUNDS', c: '#2bb673', c2: '#136b40', a: '#eafff3', skill: 0.24 },
-  { name: 'CUL-DE-SAC KINGS', short: 'KINGS', c: '#9b51e0', c2: '#55228a', a: '#ffd23f', skill: 0.36 },
-  { name: 'BOULEVARD BRUISERS', short: 'BRUISERS', c: '#e6b800', c2: '#8a6a00', a: '#1a1a2a', skill: 0.48 },
-  { name: 'NEON VIPERS', short: 'VIPERS', c: '#14d3c5', c2: '#0a6f68', a: '#1a1a2a', skill: 0.6 },
-  { name: 'IRON PONYTAILS', short: 'PONYTAILS', c: '#9aa5b8', c2: '#4a5468', a: '#e63946', skill: 0.7 },
-  { name: 'MIDNIGHT MOOSE', short: 'MOOSE', c: '#3a3a46', c2: '#16161e', a: '#ffd23f', skill: 0.8 },
-  { name: 'THE CHAMPS', short: 'CHAMPS', c: '#e63946', c2: '#8f1520', a: '#ffd23f', skill: 0.92 },
+  { name: 'HALLWAY HOUNDS', short: 'HOUNDS', c: '#2bb673', c2: '#136b40', a: '#eafff3', skill: 0.26 },
+  { name: 'CUL-DE-SAC KINGS', short: 'KINGS', c: '#9b51e0', c2: '#55228a', a: '#ffd23f', skill: 0.4 },
+  { name: 'BOULEVARD BRUISERS', short: 'BRUISERS', c: '#e6b800', c2: '#8a6a00', a: '#1a1a2a', skill: 0.55 },
+  { name: 'NEON VIPERS', short: 'VIPERS', c: '#14d3c5', c2: '#0a6f68', a: '#1a1a2a', skill: 0.68 },
+  { name: 'IRON PONYTAILS', short: 'PONYTAILS', c: '#9aa5b8', c2: '#4a5468', a: '#e63946', skill: 0.8 },
+  { name: 'MIDNIGHT MOOSE', short: 'MOOSE', c: '#3a3a46', c2: '#16161e', a: '#ffd23f', skill: 0.9 },
+  { name: 'THE CHAMPS', short: 'CHAMPS', c: '#e63946', c2: '#8f1520', a: '#ffd23f', skill: 0.98 },
 ];
 
 // ---------- save ----------
@@ -31,8 +31,12 @@ try { const s = JSON.parse(localStorage.getItem('dbd_save') || 'null'); if (s) s
 const persist = () => { try { localStorage.setItem('dbd_save', JSON.stringify(save)); } catch (e) { /* ignore */ } };
 
 function skillOf(s) {
-  return { s, react: 0.4 - 0.28 * s, aimErr: 0.05 + 0.22 * (1 - s), lead: 0.2 + 0.8 * s, catchP: 0.12 + 0.5 * s, catchErr: 0.02 + 0.12 * (1 - s),
-    dodgeP: 0.45 + 0.5 * s, speed: 200 + 75 * s, curveP: 0.05 + 0.4 * s, hold: 1.3 - 0.85 * s };
+  // Higher ladder teams react sooner, read throws more accurately, move faster,
+  // and use catches, dodges and curved shots more deliberately. Keep the first
+  // two rungs approachable while making the final teams a real step up.
+  return { s, react: 0.4 - 0.31 * s, aimErr: 0.045 + 0.18 * (1 - s), lead: 0.3 + 0.85 * s,
+    catchP: 0.16 + 0.58 * s, catchErr: 0.012 + 0.09 * (1 - s),
+    dodgeP: 0.5 + 0.48 * s, speed: 220 + 105 * s, curveP: 0.08 + 0.52 * s, hold: 1.25 - 0.95 * s };
 }
 
 const SKINS = ['#f3cfae', '#e0a978', '#b67a4f', '#8a5634', '#5e3a22'];
