@@ -133,10 +133,10 @@ function throwBall(th) {
   A.initAudio(); A.release();
   const t = { x: G.ballX, ...th }; if (th.x !== undefined) G.ballX = th.x;
   t.x = G.ballX;
-  // beginner's luck: a brand-new player's first two full-rack balls get a much wider pocket assist
-  // (tools/firstball.mjs: a rough straight-up swipe strikes ~60% instead of ~16%), so the first 10 s usually end in a STRIKE
+  // Keep the normal, low pocket guidance for every throw. The old first-two-ball
+  // boost made a fast, straight centre swipe disproportionately likely to strike,
+  // bypassing lane choice, speed control and hook skill.
   G.assistSave = null;
-  if (save.throws < 2 && G.mode === 'game' && sim.pins.length === 10 && !G.bot) { G.assistSave = [P.MAG, P.MAG_W]; P.MAG = 8; P.MAG_W = 0.5; }
   // spare assist (tools/spare.mjs): only on spare balls of a 10-frame game, never in split puzzles
   P.SPARE_W = G.mode === 'game' && sim.pins.length < 10 ? 0.3 : 0;
   if (sim.pins.length === 10) G.homeX = t.x;
