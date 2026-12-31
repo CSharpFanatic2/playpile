@@ -1064,6 +1064,16 @@ const SWIM_DRAG = 2.5, DASH_IMPULSE = 235, DASH_T = 0.4, GRAV = 470, BREACH_BOOS
 const carryLimit = () => CARRY_LV[upCarry];
 const loadFrac = () => P.carry ? clamp(fishKg(P.carry) / carryLimit(), 0, 1) : 0;
 function mouseWorld() { return { x: cam.x - W / 2 + mouse.sx, y: cam.y - H / 2 + mouse.sy }; }
+// The shared mobile helper's virtual stick emits arrow keys. Convert those
+// held directions into a world-space steering target; the game otherwise
+// follows the mouse pointer and would ignore the on-screen movement stick.
+function steeringWorld() {
+  const dx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+  const dy = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+  const d = Math.hypot(dx, dy);
+  if (d > 0) return { x: P.x + dx / d * 240, y: P.y + dy / d * 240 };
+  return mouseWorld();
+}
 
 function hop(mw) {
   let dx = mw.x - P.x, dy = mw.y - P.y; const d = Math.hypot(dx, dy) || 1;
@@ -1086,7 +1096,7 @@ function killPenguin(e) {
 }
 
 function updatePenguin(dt) {
-  const mw = mouseWorld();
+  const mw = steeringWorld();
   const click = clickQueued; clickQueued = false;
   P.dashCD = Math.max(0, P.dashCD - dt); P.dashT = Math.max(0, P.dashT - dt); P.inv = Math.max(0, P.inv - dt);
   P.turnT = Math.max(0, P.turnT - dt); P.heavyT = Math.max(0, P.heavyT - dt);
