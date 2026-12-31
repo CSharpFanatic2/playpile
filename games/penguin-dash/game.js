@@ -909,25 +909,31 @@ addEventListener('mousemove', toScreen);
 cv.addEventListener('mousedown', e => { toScreen(e); SFX.init(); if (e.button === 0) { clickQueued = true; mouse.down = true; } });
 addEventListener('mouseup', () => { mouse.down = false; });
 
-// Touch uses the same world-space steering target as the mouse, but tracks
-// the finger continuously while dragging. Prevent the browser from turning
-// a drag across the game canvas into page scrolling or zooming.
+// Touch uses the same world-space steering target as the mouse. Track the
+// active pointer explicitly instead of relying on PointerEvent.buttons, which
+// can be reported inconsistently by mobile browsers during touch drags.
 cv.style.touchAction = 'none';
+let activeTouchPointer = null;
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch' || !e.isPrimary) return;
   e.preventDefault();
+  activeTouchPointer = e.pointerId;
   toScreen(e);
   SFX.init();
   clickQueued = true;
   try { cv.setPointerCapture(e.pointerId); } catch {}
 }, { passive: false });
 cv.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'touch' || !e.isPrimary) return;
-  if (e.buttons) {
-    e.preventDefault();
-    toScreen(e);
-  }
+  if (e.pointerType !== 'touch' || e.pointerId !== activeTouchPointer) return;
+  e.preventDefault();
+  toScreen(e);
 }, { passive: false });
+function endTouchPointer(e) {
+  if (e.pointerId === activeTouchPointer) activeTouchPointer = null;
+}
+cv.addEventListener('pointerup', endTouchPointer);
+cv.addEventListener('pointercancel', endTouchPointer);
+cv.addEventListener('lostpointercapture', endTouchPointer);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 const keys = {};
 addEventListener('keydown', e => {
@@ -1058,6 +1064,16 @@ const SWIM_DRAG = 2.5, DASH_IMPULSE = 235, DASH_T = 0.4, GRAV = 470, BREACH_BOOS
 const carryLimit = () => CARRY_LV[upCarry];
 const loadFrac = () => P.carry ? clamp(fishKg(P.carry) / carryLimit(), 0, 1) : 0;
 function mouseWorld() { return { x: cam.x - W / 2 + mouse.sx, y: cam.y - H / 2 + mouse.sy }; }
+// The shared mobile helper's virtual stick emits arrow keys. Convert those
+// held directions into a world-space steering target; the game otherwise
+// follows the mouse pointer and would ignore the on-screen movement stick.
+function steeringWorld() {
+  const dx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+  const dy = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+  const d = Math.hypot(dx, dy);
+  if (d > 0) return { x: P.x + dx / d * 240, y: P.y + dy / d * 240 };
+  return mouseWorld();
+}
 
 function hop(mw) {
   let dx = mw.x - P.x, dy = mw.y - P.y; const d = Math.hypot(dx, dy) || 1;
@@ -1080,7 +1096,7 @@ function killPenguin(e) {
 }
 
 function updatePenguin(dt) {
-  const mw = mouseWorld();
+  const mw = steeringWorld();
   const click = clickQueued; clickQueued = false;
   P.dashCD = Math.max(0, P.dashCD - dt); P.dashT = Math.max(0, P.dashT - dt); P.inv = Math.max(0, P.inv - dt);
   P.turnT = Math.max(0, P.turnT - dt); P.heavyT = Math.max(0, P.heavyT - dt);
