@@ -84,6 +84,50 @@ function renderUI() {
         : '<div><b>Z</b> / <b>M</b> &nbsp;or&nbsp; <b>&larr;</b> / <b>&rarr;</b> flippers</div><div><b>SPACE</b> hold to pull, release to launch</div><div><b>X</b> <b>.</b> <b>&uarr;</b> nudge &middot; <b>P</b> pause &middot; <b>S</b> sound</div>'}</div>
       <div class="rot">TIP: TURN YOUR PHONE UPRIGHT FOR A BIGGER TABLE</div>
     </div></div>`;
+  } else if (state === 'builder') {
+    const b = save.builder;
+    h += `<div class="screen builder-screen"><div class="card builder-card">
+      <h2>TABLE BUILDER</h2>
+      <p class="builder-intro">Build a machine with your own bumper layout, lighting and artwork.</p>
+      <label> BUMPER LAYOUT
+        <select id="buildBumpers" value="${b.bumpers}">
+          <option value="classic" ${b.bumpers === 'classic' ? 'selected' : ''}>CLASSIC · 3 BUMPERS</option>
+          <option value="wide" ${b.bumpers === 'wide' ? 'selected' : ''}>WIDE · 4 BUMPERS</option>
+          <option value="cluster" ${b.bumpers === 'cluster' ? 'selected' : ''}>CLUSTER · 5 BUMPERS</option>
+        </select>
+      </label>
+      <label> LED LIGHT COLOUR
+        <select id="buildLed">
+          <option value="cyan" ${b.led === 'cyan' ? 'selected' : ''}>CYAN</option>
+          <option value="pink" ${b.led === 'pink' ? 'selected' : ''}>PINK</option>
+          <option value="gold" ${b.led === 'gold' ? 'selected' : ''}>GOLD</option>
+          <option value="green" ${b.led === 'green' ? 'selected' : ''}>NEON GREEN</option>
+        </select>
+      </label>
+      <label> TABLE THEME
+        <select id="buildTheme">
+          <option value="space" ${b.theme === 'space' ? 'selected' : ''}>DEEP SPACE</option>
+          <option value="sunset" ${b.theme === 'sunset' ? 'selected' : ''}>SUNSET ARCADE</option>
+          <option value="ice" ${b.theme === 'ice' ? 'selected' : ''}>ICE STATION</option>
+        </select>
+      </label>
+      <label> TABLE SIGN
+        <select id="buildSign">
+          <option value="STARLANE" ${b.sign === 'STARLANE' ? 'selected' : ''}>STARLANE</option>
+          <option value="NEBULA" ${b.sign === 'NEBULA' ? 'selected' : ''}>NEBULA</option>
+          <option value="NOVA" ${b.sign === 'NOVA' ? 'selected' : ''}>NOVA</option>
+        </select>
+      </label>
+      <label> DECORATION
+        <select id="buildDecoration">
+          <option value="stars" ${b.decoration === 'stars' ? 'selected' : ''}>STARFIELD</option>
+          <option value="racing" ${b.decoration === 'racing' ? 'selected' : ''}>RACING STRIPES</option>
+          <option value="orbit" ${b.decoration === 'orbit' ? 'selected' : ''}>ORBIT RINGS</option>
+        </select>
+      </label>
+      <button class="big" id="bApply">SAVE BUILD &amp; PLAY</button>
+      <div class="row"><button class="mid" id="bReset">RESET BUILD</button><button class="mid" id="bBack">BACK</button></div>
+    </div></div>`;
   } else if (state === 'paused') {
     h += `<div class="screen"><div class="card"><h2>PAUSED</h2>
       <button class="big" id="bResume">RESUME</button>
@@ -104,6 +148,22 @@ function renderUI() {
   ui.innerHTML = h;
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', (e) => { e.stopPropagation(); A.initAudio(); A.sfx('ui'); fn(); }); };
   on('bPlay', start);
+  on('bBuild', () => setState('builder'));
+  on('bBack', () => setState('title'));
+  on('bReset', () => {
+    save.builder = { bumpers: 'classic', led: 'cyan', theme: 'space', sign: 'STARLANE', decoration: 'stars' };
+    persist(); location.reload();
+  });
+  on('bApply', () => {
+    save.builder = {
+      bumpers: document.getElementById('buildBumpers').value,
+      led: document.getElementById('buildLed').value,
+      theme: document.getElementById('buildTheme').value,
+      sign: document.getElementById('buildSign').value,
+      decoration: document.getElementById('buildDecoration').value,
+    };
+    persist(); location.reload();
+  });
   on('bAgain', start);
   on('bResume', () => setState('play'));
   on('bRestart', start);
