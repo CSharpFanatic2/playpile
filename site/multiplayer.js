@@ -30,7 +30,7 @@ export const ONLINE = {
   'inkvale':           { via: 'game', players: 2, note: 'TWO WARDENS co-op: host from the game menu and share its code.' },
 };
 export const LOCAL2P = [
-  'air-hockey', 'archer-duel', 'car-soccer', 'dungeon-quest', 'getaway-flop',
+  'air-hockey', 'archer-duel', 'car-soccer', 'getaway-flop',
   'quickdraw', 'rooftop-duel', 'spike', 'sumo-slam', 'tank-duel',
 ];
 
