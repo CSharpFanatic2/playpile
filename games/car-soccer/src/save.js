@@ -2,7 +2,7 @@
 const KEY = 'pd.car-soccer';
 const DEFAULTS = {
   xp: 0, wins: 0, losses: 0, draws: 0, goals: 0, saves: 0, streak: 0, bestStreak: 0,
-  winsBy: { rookie: 0, pro: 0, allstar: 0 }, diff: 'rookie', mode: 'bot',
+  winsBy: { rookie: 0, pro: 0, allstar: 0, champion: 0, legend: 0 }, diff: 'rookie', mode: 'bot',
   paint: 'stock', body: 'octo', trail: 'team', goalfx: 'classic', muted: false, music: true, replays: true, played: 0,
 };
 export const save = load();
