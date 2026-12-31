@@ -95,3 +95,5 @@ button.big { font-size: clamp(20px, 7.5vw, 30px); letter-spacing: clamp(2px, 1vw
   .builder-card label { margin: 6px 0; }
   .builder-card select { min-height: 36px; }
 }
+
+body[data-state="builder"] #bPause { display: none; }
