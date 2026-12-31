@@ -76,6 +76,14 @@ function startRun() {
   show('play');
 }
 
+// Retry only the failed stage. Keep the run's score, coins, unlocks and stage progress.
+function retryStage() {
+  initAudio();
+  paused = false;
+  g.loadStage();
+  show('play');
+}
+
 // ---------------------------------------------------------------- render
 const leaves = Array.from({ length: 10 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.8, p: Math.random() * TAU, col: ['#e8622c', '#f2a03a', '#c8401f'][i % 3] }));
 function drawLeaves(dt) {
@@ -339,7 +347,8 @@ ui.addEventListener('click', (e) => {
   if (screen === 'over' && performance.now() - overAt < 350) return; // a tap mashed as the card pops can't skip it
   const a = b.dataset.a;
   if (a !== 'mute') fx.sfx('click');
-  if (a === 'play' || a === 'retry' || a === 'restart') startRun();
+  if (a === 'play' || a === 'restart') startRun();
+  else if (a === 'retry') retryStage();
   else if (a === 'shop') { shopFrom = screen; show('shop'); }
   else if (a === 'back') { if (shopFrom === 'over') showOver(false); else show('title'); }
   else if (a === 'home') { paused = false; show('title'); }
@@ -373,7 +382,7 @@ addEventListener('keydown', (e) => {
     initAudio();
     if (screen === 'play' && !paused) g.throw();
     else if (screen === 'title') startRun();
-    else if (screen === 'over' && performance.now() - overAt > 450) startRun();
+    else if (screen === 'over' && performance.now() - overAt > 450) retryStage();
     else if (screen === 'pause') pause(false);
   } else if (k === 'Escape' || k === 'KeyP') {
     if (screen === 'play') pause(true); else if (screen === 'pause') pause(false);
@@ -390,7 +399,7 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 window.__G = {
   get state() { return screen; }, get paused() { return paused; }, get overAge() { return performance.now() - overAt; },
   game: g, save, L, start: startRun, show, showOver,
-  throw: () => g.throw(), safe: (m) => g.safe(m), predict: () => g.predict(),
+  throw: () => g.throw(), retryStage, safe: (m) => g.safe(m), predict: () => g.predict(),
   step: (dt = 1 / 60) => g.update(dt),
   stage: (n) => { g.stageN = n; g.loadStage(); },
 };
