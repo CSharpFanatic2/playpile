@@ -118,3 +118,7 @@ body.inreplay #touch .stick, body.inreplay #touch button { opacity: 0; transitio
 
 /* player pass: the tagline fits one line on 320 px phones */
 @media (max-width: 360px) { .tag { letter-spacing: 1px; font-size: 11px; } }
+
+#diffs button.on[data-diff="champion"] { background: linear-gradient(180deg, #ffb347, #d66a12); box-shadow: 0 3px 0 #80400a; }
+#diffs button.on[data-diff="legend"] { background: linear-gradient(180deg, #ff4fd8, #8b2cff); box-shadow: 0 3px 0 #45117d; }
+#diffs button { padding-left: 10px; padding-right: 10px; font-size: clamp(10px, 2.5vw, 14px); }
