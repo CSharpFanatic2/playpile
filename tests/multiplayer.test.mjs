@@ -309,7 +309,9 @@ test('Egg Wars relays guest packets within a four-player room and recovers after
 
 test('the multiplayer catalogue includes the audited room and same-device modes', () => {
   assert.deepEqual(Object.keys(ONLINE).filter(k => ONLINE[k].via === 'site').sort(), Object.keys(sitePackets).sort());
-  for (const slug of ['dungeon-quest', 'quickdraw', 'spike', 'air-hockey', 'archer-duel', 'car-soccer', 'getaway-flop', 'rooftop-duel', 'sumo-slam', 'tank-duel']) {
+  for (const slug of ['quickdraw', 'spike', 'air-hockey', 'archer-duel', 'car-soccer', 'getaway-flop', 'rooftop-duel', 'sumo-slam', 'tank-duel']) {
     assert.ok(LOCAL2P.includes(slug), slug + ' must be discoverable under Play with friends');
   }
+  // Dungeon Quest is a single-player RPG, not a local co-op game.
+  assert.ok(!LOCAL2P.includes('dungeon-quest'));
 });
