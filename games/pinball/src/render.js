@@ -4,9 +4,16 @@ import * as T from './table.js';
 import { rampAt } from './table.js';
 
 const FONT = "'Orbitron', 'Segoe UI', system-ui, sans-serif";
+const LED_PALETTES = {
+  cyan: { wall: '#3ff0ff', core: '#d8fdff', sling: '#ff3fa4' },
+  pink: { wall: '#ff5ad2', core: '#ffe0f7', sling: '#7dfcff' },
+  gold: { wall: '#ffd34a', core: '#fff2b8', sling: '#ff8b3d' },
+  green: { wall: '#9dff6a', core: '#eaffd8', sling: '#7dfcff' },
+};
+const LED = LED_PALETTES[T.TABLE_CONFIG.led];
 const C = {
-  wall: '#3ff0ff', wallCore: '#d8fdff', sling: '#ff3fa4', pink: '#ff5ad2', yellow: '#ffd34a',
-  orange: '#ff9b3d', green: '#9dff6a', purple: '#b07bff', cyan: '#7dfcff',
+  wall: LED.wall, wallCore: LED.core, sling: LED.sling, pink: LED.sling, yellow: '#ffd34a',
+  orange: '#ff9b3d', green: '#9dff6a', purple: '#b07bff', cyan: LED.wall,
 };
 
 // ---------- glow sprite cache ----------
@@ -141,7 +148,7 @@ export function drawStatic(ctx) {
   // title decal
   ctx.save();
   ctx.font = `900 34px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(125,252,255,0.16)'; ctx.fillText('STARLANE', 280, 880);
+  ctx.fillStyle = C.wall + '33'; ctx.fillText(T.TABLE_CONFIG.sign, 280, 880);
   ctx.font = `700 11px ${FONT}`; ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillText('RANK', 280, 760);
   ctx.restore();
   // orbit lane floor tint + shooter lane
@@ -231,6 +238,20 @@ export function drawStatic(ctx) {
   }
   // flipper pivots
   for (const f of T.FLIPPERS) { ctx.beginPath(); ctx.arc(f.px, f.py, 15, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill(); }
+  // Builder-selected decoration is purely visual; the bumper layout above also
+  // changes the real collision geometry in table.js.
+  if (T.TABLE_CONFIG.decoration === 'racing') {
+    ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = C.wall;
+    for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(300, 540 + i * 34); ctx.rotate(-0.18); ctx.fillRect(-245, -3, 490, 6); ctx.restore(); }
+    ctx.restore();
+  } else if (T.TABLE_CONFIG.decoration === 'orbit') {
+    ctx.save(); ctx.strokeStyle = C.wall; ctx.globalAlpha = 0.32; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(300, 335, 190, 70, -0.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(300, 335, 155, 48, -0.2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
+  const themeTint = { space: '#34206f', sunset: '#8b2b4e', ice: '#176b87' }[T.TABLE_CONFIG.theme];
+  ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = 0.22;
+  ctx.fillStyle = themeTint; ctx.fillRect(20, 0, 560, 1120); ctx.restore();
 }
 
 // Apron (drawn over draining balls) + plunger housing
