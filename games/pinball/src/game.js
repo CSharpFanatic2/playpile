@@ -410,7 +410,8 @@ export class Game {
     if (this.hitstop > 0) { this.hitstop -= dt; return; }
 
     for (const k of ['bump', 'sling', 'drop', 'stand', 'lane']) { const a = fx[k]; for (let i = 0; i < a.length; i++) a[i] = Math.max(0, a[i] - dt * 3); }
-    for (let i = 0; i < 3; i++) { fx.bumpCD[i] -= dt; this.laneCD[i] -= dt; this.standCD[i] -= dt; }
+    for (let i = 0; i < T.BUMPERS.length; i++) fx.bumpCD[i] -= dt;
+    for (let i = 0; i < 3; i++) { this.laneCD[i] -= dt; this.standCD[i] -= dt; }
     fx.saucer = Math.max(0, fx.saucer - dt * 1.2); fx.kick = Math.max(0, fx.kick - dt * 2); this.kickCD -= dt; fx.ramp = Math.max(0, fx.ramp - dt * 1.5); fx.orbit = Math.max(0, fx.orbit - dt * 1.5); fx.thud -= dt;
     this.tilt = Math.max(0, this.tilt - dt * 0.45);
     if (this.ballSave > 0) this.ballSave -= dt;
