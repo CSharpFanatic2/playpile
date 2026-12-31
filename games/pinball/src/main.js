@@ -12,8 +12,8 @@ const qs = new URLSearchParams(location.search);
 
 // ---------- save ----------
 const KEY = 'pd.pinball';
-let save = { best: 0, top: [], bestRank: 0, games: 0, muted: false };
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) save = { ...save, ...s }; } catch (e) { /* storage blocked */ }
+let save = { best: 0, top: [], bestRank: 0, games: 0, muted: false, builder: { bumpers: 'classic', led: 'cyan', theme: 'space', sign: 'STARLANE', decoration: 'stars' } };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) save = { ...save, ...s, builder: { ...save.builder, ...(s.builder || {}) } }; } catch (e) { /* storage blocked */ }
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
 A.setMuted(!!save.muted);
 
@@ -77,6 +77,7 @@ function renderUI() {
     h += `<div class="screen title"><div class="card">
       <div class="logo"><span>STARLANE</span><small>PINBALL</small></div>
       <button class="big" id="bPlay">PLAY</button>
+      <button class="mid build-open" id="bBuild">BUILD YOUR TABLE</button>
       <div class="best">HIGH SCORE <b>${fmt(save.best)}</b> &middot; BEST RANK <b>${RANKS[save.bestRank]}</b></div>
       <div class="ctrls">${isTouch
         ? '<div><b>TAP LEFT / RIGHT</b> flippers</div><div><b>HOLD RIGHT</b> pull plunger, let go to launch</div><div><b>NUDGE</b> button bumps the table</div>'
