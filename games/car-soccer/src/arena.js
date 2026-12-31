@@ -7,12 +7,28 @@
 // polygon sampled finely from it. A signed-distance grid is baked once at load:
 // sdf > 0 in free space, < 0 inside walls.
 export const W = 2800, H = 1300, GH = 420, GD = 230, CR = 380, BALL_R = 80;
-export const BASIN = 330;          // half-width of the flat basin floor
-export const RAMP_END = 1030;      // ramps run from |x| = BASIN to |x| = RAMP_END
-export const LEDGE_Y = 380;        // height of the top of the ramp
-export const GY = 400;             // goal mouth floor (the ledge tilts up 20 toward the goal, so a dead ball rolls back out)
-export const GT = GY + GH;         // goal crossbar height
-const RAMP_K = 1.0;               // ramp profile exponent (1 = symmetric cosine bowl: lip and bowl curve equally, so drive speed sticks and boost launches)
+// Three selectable stadium profiles. The selected profile is read once at module
+// load so physics, collision baking and rendering all use the same geometry.
+const ARENAS = {
+  classic: { basin: 330, rampEnd: 1030, ledgeY: 380, goalY: 400, rampK: 1.0 },
+  wide:    { basin: 500, rampEnd: 1180, ledgeY: 300, goalY: 320, rampK: 1.0 },
+  steep:   { basin: 190, rampEnd: 900,  ledgeY: 510, goalY: 530, rampK: 1.2 },
+};
+function readArenaId() {
+  try {
+    const data = JSON.parse(globalThis.localStorage?.getItem('pd.car-soccer') || '{}');
+    return Object.prototype.hasOwnProperty.call(ARENAS, data.arena) ? data.arena : 'classic';
+  } catch (e) { return 'classic'; }
+}
+export const ARENA_ID = readArenaId();
+const PROFILE = ARENAS[ARENA_ID];
+export const ARENA_NAMES = { classic: 'CLASSIC BOWL', wide: 'WIDE BOWL', steep: 'STEEP BOWL' };
+export const BASIN = PROFILE.basin;
+export const RAMP_END = PROFILE.rampEnd;
+export const LEDGE_Y = PROFILE.ledgeY;
+export const GY = PROFILE.goalY;
+export const GT = GY + GH;
+const RAMP_K = PROFILE.rampK;
 
 // floor height under x (only meaningful for |x| <= W/2 + GD)
 export function floorY(x) {
