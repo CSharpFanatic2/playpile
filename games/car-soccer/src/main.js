@@ -12,8 +12,8 @@ import { PAINTS, BODIES, TRAILS, GOALFX, UNLOCKS, LISTS, unlockLevel, XP_PER_LEV
 const Q = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 const MATCH_TIME = +(Q.get('time') || 120);
-const DIFF_NAMES = { rookie: 'ROOKIE', pro: 'PRO', allstar: 'ALL-STAR' };
-const XP_MULT = { rookie: 1, pro: 1.4, allstar: 1.8 };
+const DIFF_NAMES = { rookie: 'ROOKIE', pro: 'PRO', allstar: 'ALL-STAR', champion: 'CHAMPION', legend: 'LEGEND' };
+const XP_MULT = { rookie: 1, pro: 1.4, allstar: 1.8, champion: 2.2, legend: 2.8 };
 const REPLAY_BEFORE = 2.6, REPLAY_AFTER = 0.5, REPLAY_SPEED = 0.75;
 const KICK_STEP = 0.5; // 3-2-1 beat (s): 1.5 s from goal to the next kickoff
 
@@ -45,7 +45,7 @@ function styleFor(player) {
     const p = PAINTS.find((x) => x.id === save.paint), t = TRAILS.find((x) => x.id === save.trail);
     return { paint: p ? p.col : null, body: save.body, trailCols: t && t.cols ? t.cols : null };
   }
-  return { paint: null, body: G.match && G.match.mode === 'bot' ? ['octo', 'dart', 'brute'][['rookie', 'pro', 'allstar'].indexOf(G.match.diff)] : 'octo', trailCols: null };
+  return { paint: null, body: G.match && G.match.mode === 'bot' ? ({ rookie: 'octo', pro: 'dart', allstar: 'brute', champion: 'brute', legend: 'brute' }[G.match.diff] || 'brute') : 'octo', trailCols: null };
 }
 
 function syncCarStyles() {
