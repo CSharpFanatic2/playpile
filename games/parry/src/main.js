@@ -14,9 +14,9 @@ const ease = (k) => 1 - Math.pow(1 - clamp(k), 3);
 
 // ---- tuning -----------------------------------------------------------------
 export const TUNE = {
-  PERFECT: 0.045,   // +-45 ms = a 90 ms perfect window
-  GOOD: 0.135,      // +-135 ms
-  WHIFF_LOCK: 0.13, // shield recovery after blocking at nothing
+  PERFECT: 0.055,   // +-55 ms = a 110 ms perfect window; more forgiving on touch
+  GOOD: 0.16,       // +-160 ms; accommodates mobile tap latency
+  WHIFF_LOCK: 0.10, // shorter recovery after a mistimed block
   HOLD_GRACE: 0.07, // you may let go of a boulder this early
   PTS_PERFECT: 300, PTS_GOOD: 100, PTS_DODGE: 50, MULT_EVERY: 5, MULT_MAX: 8,
   BOSS_KO: 2000, HEART_BONUS: 500, ALL_PERFECT_BOSS: 3000,
