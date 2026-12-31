@@ -14,8 +14,10 @@ const ease = (k) => 1 - Math.pow(1 - clamp(k), 3);
 
 // ---- tuning -----------------------------------------------------------------
 export const TUNE = {
-  PERFECT: 0.055,   // +-55 ms = a 110 ms perfect window; more forgiving on touch
-  GOOD: 0.16,       // +-160 ms; accommodates mobile tap latency
+  PERFECT: 0.055,   // desktop perfect window: +/-55 ms
+  GOOD: 0.16,        // desktop good window: +/-160 ms
+  TOUCH_PERFECT: 0.075, // allow for touch-screen sampling and dispatch latency
+  TOUCH_GOOD: 0.19,     // +/-190 ms keeps touch input forgiving without changing desktop scoring
   WHIFF_LOCK: 0.10, // shorter recovery after a mistimed block
   HOLD_GRACE: 0.07, // you may let go of a boulder this early
   PTS_PERFECT: 300, PTS_GOOD: 100, PTS_DODGE: 50, MULT_EVERY: 5, MULT_MAX: 8,
@@ -156,13 +158,13 @@ cv.addEventListener('pointerdown', (e) => {
   if (save.touch === 'swipe' && e.pointerType === 'touch') { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, d: -1, t: performance.now() }); return; }
   const d = dirFrom(e.clientX - Lo.cx, e.clientY - (Lo.cy - 4 * Lo.u));
   ptrs.set(e.pointerId, { d });
-  press(d);
+  press(d, undefined, e.pointerType);
 });
 cv.addEventListener('pointermove', (e) => {
   const p = ptrs.get(e.pointerId);
   if (!p || p.d >= 0 || G.mode !== 'play') return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  if (Math.hypot(dx, dy) > 22) { p.d = dirFrom(dx, dy); press(p.d); }
+  if (Math.hypot(dx, dy) > 22) { p.d = dirFrom(dx, dy); press(p.d, undefined, e.pointerType); }
 });
 const up = (e) => { const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (p && p.d >= 0 && ![...ptrs.values()].some((q) => q.d === p.d)) release(p.d); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -172,24 +174,27 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 function release(d) { G.held[d] = false; }
 
 // ---- the block -------------------------------------------------------------------
-function press(d, tAt) {
+function press(d, tAt, source = 'keyboard') {
   if (G.mode !== 'play' && !G.demo) return;
   const t = tAt ?? gnow();
   G.held[d] = true;
   const h = G.hero; h.face = d; h.blockT = G.fxT; h.kind = 'up';
   if (t < G.recoverT) return;
   const ch = G.ch;
+  const touch = source === 'touch';
+  const goodWindow = touch ? TUNE.TOUCH_GOOD : TUNE.GOOD;
+  const perfectWindow = touch ? TUNE.TOUCH_PERFECT : TUNE.PERFECT;
   let best = null, bd = 1e9, bait = null;
   for (const a of ch.attacks) {
     if (a.hitT - t > 1.5) break;
     if (a.res || a.lane !== d) continue;
     const dt = t - a.hitT;
-    if (Math.abs(dt) <= TUNE.GOOD && Math.abs(dt) < bd) { best = a; bd = Math.abs(dt); }
-    if (a.fakeT != null && Math.abs(t - a.fakeT) <= TUNE.GOOD) bait = a;
+    if (Math.abs(dt) <= goodWindow && Math.abs(dt) < bd) { best = a; bd = Math.abs(dt); }
+    if (a.fakeT != null && Math.abs(t - a.fakeT) <= goodWindow) bait = a;
   }
   if (best) {
     if (best.type === 'bomb') return boom(best, t);
-    const grade = bd <= TUNE.PERFECT ? 'perfect' : 'good';
+    const grade = bd <= perfectWindow ? 'perfect' : 'good';
     G.log.push({ id: best.id, dt: t - best.hitT, grade });
     if (best.hold) { best.holding = true; best.grade = grade; best.res = 'hold'; h.kind = 'hold'; sfx('good', 0.6, 0.8); spark(impact(d), d, 6, '#fff'); return; }
     return resolve(best, grade, t);
