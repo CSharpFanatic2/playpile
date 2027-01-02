@@ -50,7 +50,9 @@ export class Game {
     this.flying = []; this.ready = 1; this.drop = 0; this.kick = 0; this.flash = 0;
     this.introT = st.boss ? 1.5 : 0;
     this.combo = 0; this.lastHit = -9; this.freeze = 0; this.slow = 1;
-    this.failAxe = null; this.pieces.length = 0;
+    this.failAxe = null; this.queued = -9;
+    // A retry or stage transition must not carry visual debris or text from the last attempt.
+    this.parts.length = 0; this.texts.length = 0; this.debris.length = 0; this.pieces.length = 0;
     this.state = 'play';
     if (st.boss) this.fx.boss(st);
   }
